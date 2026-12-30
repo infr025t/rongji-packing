@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>荣记装箱 · H-17</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e0e8ed;color:#132744;font:16px/1.45 Tahoma,"Microsoft YaHei",sans-serif}
+main{margin:8vh auto;max-width:570px;background:#f6f9fb;border:1px solid #8296a3;box-shadow:3px 6px 22px #52677836}
+header{background:linear-gradient(#16446a,#0d395d);padding:16px 20px;color:#fff}
+header b{font-size:1.5em;margin-right:14px}header span{float:right;font-weight:bold;color:#e2f0ff;margin-top:8px}
+form{padding:20px}label,button{font-weight:bold;color:#214a72}fieldset{border:0;display:flex;padding:0;margin:0;align-items:end;gap:12px;flex-wrap:wrap}
+fieldset label{flex:1;min-width:105px}input[type=text]{margin-top:6px;background:white;color:#101820;display:block;width:100%;font:bold 23px Tahoma;height:42px;padding:4px 9px;border:1px inset #94abc3}
+button{height:42px;padding:0 19px;border:1px solid #154985;box-shadow:inset 0 0 0 2px #8cbae8;background:linear-gradient(#fff,#ecebe5);border-radius:4px;cursor:pointer;font-size:15px}
+button:active{background:#d8e6f4}.choice{margin:18px 0;color:#647586;font-size:.9em}.choice label{font-size:17px;margin-right:10px;cursor:pointer}
+input[type=checkbox]{accent-color:#127453;width:18px;height:18px;vertical-align:-3px}
+#result{padding:13px 16px;background:#fff;border:1px solid #a0b4c5;min-height:158px}#note{font-size:.94em;align-self:center}
+#total{font:bold 33px Tahoma;margin:0 .26em}#headline{display:flex;justify-content:space-between;gap:6px;align-items:baseline;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #d2deea}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0 3px;font-weight:bold;font-size:15px}.box{height:28px;width:20px;display:inline-block;margin:0 2px;position:relative;border:1px solid currentColor;vertical-align:middle}
+.box i{position:absolute;left:0;bottom:0;width:100%;background:currentColor}.full:after{position:absolute;left:3px;right:3px;top:4px;background:white;height:1px;content:""}
+.warning{background:#fff1cc;color:#9c4717;padding:7px;margin-top:10px}
+footer{border-top:1px solid #c2c4c3;background:#ebe9df;color:#44566f;padding:6px 15px;font-size:13px}
+@media(max-width:580px){main{margin:0 auto;border:0}button{width:100%}header{font-size:14px}form{padding:14px}.box{width:14px}.row{gap:6px}.choice label{display:block;margin-bottom:4px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>H-17　/　铰链</span><b>荣记五金</b>装箱计算器</header>
+<form id="form">
+<fieldset>
+<label>订单数量（对）<input type="text" id="pairs" inputmode="numeric" maxlength="9" value="1050"></label>
+<label>每箱上限（只）<input type="text" id="limit" inputmode="numeric" maxlength="9" value="100"></label>
+<button type="submit">计算箱数</button>
+</fieldset>
+<div class="choice"><label><input id="separate" type="checkbox" checked> 左右分装</label>左件和右件不能放在同一箱</div>
+<div id="result" aria-live="polite"></div>
+</form>
+<footer>1 对 = 1 只左件 + 1 只右件　｜　本地计算，无需联网</footer>
+</main>
+<script>
+function get(id){return document.getElementById(id)}
+function count(pairs,limit,separate){return separate?2*Math.ceil(pairs/limit):Math.ceil(2*pairs/limit)}
+function row(label,n,cap,color){
+  var full=Math.floor(n/cap),rem=n%cap,icons="",i;
+  for(i=0;i<Math.min(full,10);i++)icons+='<span class="box full"><i style="height:100%"></i></span>';
+  if(full>10)icons+=' … ';
+  if(rem)icons+='<span class="box"><i style="height:'+Math.max(2,100*rem/cap)+'%"></i></span>';
+  return '<div class="row" style="color:'+color+'">'+label+'<span aria-hidden="true">'+icons+'</span><span>'+full+' 满箱'+(rem?' + 尾箱 '+rem+' 只':'')+'</span></div>';
+}
+function draw(){
+  var x=get("pairs").value,y=get("limit").value,s=get("separate").checked;
+  if(!/^[1-9][0-9]{0,8}$/.test(x)||!/^[1-9][0-9]{0,8}$/.test(y)){
+    get("result").textContent="请在两栏分别填写 1 到 999999999 之间的整数。";return;
+  }
+  var p=Number(x),c=Number(y),total=count(p,c,s);
+  get("result").innerHTML='<div id="headline" style="color:'+(s?'#186a52':'#a24f11')+'"><span>合计<b id="total">'+total+'</b>箱</span><span id="note">共 '+(2*p).toLocaleString('en-US')+' 只 · '+(s?'左右分装':'允许混装')+'</span></div>'+
+  (s?row('左',p,c,'#2168af')+row('右',p,c,'#bc5a21'):row('合装',2*p,c,'#a24f11')+'<div class="warning">请确认客户是否允许混装。</div>');
+}
+get('form').onsubmit=function(e){e.preventDefault();draw()};
+get('separate').onchange=draw;
+get('pairs').oninput=get('limit').oninput=draw;
+draw();
+</script>
+</body></html>
